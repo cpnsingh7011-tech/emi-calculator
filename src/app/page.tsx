@@ -1,65 +1,126 @@
+"use client";
+
 import Image from "next/image";
+import { useState, useMemo } from "react";
+import EMIInput from "@/components/Calculator/EMIInput";
+import EMIDisplay from "@/components/Calculator/EMIDisplay";
+import EMIChart from "@/components/Calculator/EMIChart";
+import AmortizationTable from "@/components/Calculator/AmortizationTable";
+import { calculateEMI, generateAmortizationSchedule } from "@/lib/calculation";
 
 export default function Home() {
+  const [amount, setAmount] = useState(1000000); // 10 Lakhs
+  const [rate, setRate] = useState(8.5); // 8.5%
+  const [tenure, setTenure] = useState(120); // 10 Years
+
+  const { emi, totalInterest, totalAmount } = useMemo(
+    () => calculateEMI(amount, rate, tenure),
+    [amount, rate, tenure]
+  );
+
+  const schedule = useMemo(
+    () => generateAmortizationSchedule(amount, rate, tenure),
+    [amount, rate, tenure]
+  );
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <main className="flex min-h-screen flex-col items-center py-12 px-4 sm:px-8">
+      <div className="w-full max-w-6xl">
+        {/* Header */}
+        <div className="text-center mb-12 space-y-4">
+          <h1 className="text-4xl md:text-6xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-violet-600 dark:from-blue-400 dark:to-violet-400 tracking-tight">
+            Ultimate EMI Calculator
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-slate-600 dark:text-slate-400 text-lg md:text-xl max-w-2xl mx-auto">
+            Plan your loans with precision. The most advanced, yet simple to use financial tool.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        {/* Content Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+          {/* Inputs Section */}
+          <div className="lg:col-span-7 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl rounded-3xl p-6 md:p-8 shadow-2xl border border-white/20 dark:border-slate-800">
+            <div className="mb-8">
+              <h2 className="text-2xl font-bold text-slate-800 dark:text-white mb-6">Loan Details</h2>
+              <div className="space-y-8">
+                <EMIInput
+                  label="Loan Amount"
+                  value={amount}
+                  min={10000}
+                  max={10000000}
+                  step={10000}
+                  unit="₹"
+                  onChange={setAmount}
+                />
+                <EMIInput
+                  label="Interest Rate"
+                  value={rate}
+                  min={1}
+                  max={30}
+                  step={0.1}
+                  unit="%"
+                  onChange={setRate}
+                />
+                <EMIInput
+                  label="Loan Tenure (Months)"
+                  value={tenure}
+                  min={1}
+                  max={360}
+                  step={1}
+                  unit="Months"
+                  onChange={setTenure}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Results Section */}
+          <div className="lg:col-span-5 space-y-6">
+            {/* Big EMI Display */}
+            {/* Actually EMIDisplay is a grid of 3, maybe on Sidebar it should be stacked or just distinct?
+                 Let's put the Chart here and the Summary Cards.
+             */}
+            <EMIChart principal={amount} totalInterest={totalInterest} />
+
+            {/* Summary Cards stacked vertically or grid 2x2? 
+                EMIDisplay component uses grid-cols-3. 
+                Let's refactor EMIDisplay to be more flexible or just use it above the chart?
+                Actually, the task list implies "Results Display" and "Charts".
+                Let's put results BELOW inputs in mobile, but SIDEBAR in desktop?
+                
+                The design: 
+                Left: Inputs
+                Right: Chart + Key Metrics
+                Let's use the EMIDisplay component, but maybe adjust its grid?
+                Actually EMIDisplay is nice as a top bar or bottom bar. 
+                Let's put EMIDisplay ABOVE the Split View? Or stick to the plan.
+             */}
+          </div>
         </div>
-      </main>
-    </div>
+
+        {/* Results Cards (Full Width below Split View or integrated?) 
+             Let's put EMIDisplay ABOVE the split view for immediate feedback? 
+             Or put it in the Right Column?
+             Let's try putting it in the Right Column but stack them vertically.
+             But EMIDisplay is designed as row.
+             
+             Re-thinking Layout:
+             Top: Header
+             Middle: 
+                Left (2/3): Inputs
+                Right (1/3): Chart
+             Bottom: Breakdown Cards (EMIDisplay)
+             Bottom-er: Amortization Table
+         */}
+
+        <div className="mt-8">
+          <EMIDisplay emi={emi} totalInterest={totalInterest} totalAmount={totalAmount} />
+        </div>
+
+        {/* Amortization Table */}
+        <AmortizationTable schedule={schedule} />
+      </div>
+    </main>
   );
 }
